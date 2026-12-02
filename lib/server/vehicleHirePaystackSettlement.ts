@@ -163,7 +163,7 @@ export async function settleVerifiedVehicleHirePaystackPayment({
       commissionPercent:
         Number(
           existingEarning
-            ?.commission_percent ?? 10
+            ?.commission_percent ?? 15
         ),
 
       commissionAmount:
@@ -296,10 +296,10 @@ export async function settleVerifiedVehicleHirePaystackPayment({
   // 6. COMMISSION SNAPSHOT
   //
   // Vehicle Hire currently uses Fountain Ride's
-  // standard 10% commission.
+  // standard 15% commission.
   // ---------------------------------------------------------
 
-  const commissionPercent = 10
+  const commissionPercent = 15
 
   const commissionAmount =
     Number(
