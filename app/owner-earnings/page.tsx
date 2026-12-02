@@ -15,7 +15,7 @@ export default function OwnerEarningsPage() {
   const [interstateMin, setInterstateMin] = useState('200000')
   const [interstateMax, setInterstateMax] = useState('500000')
 
-  const commissionRate = driverOption === 'fountain_driver' ? 0.3 : 0.2
+  const commissionRate = 0.15
 
   const formatNaira = (value: number) =>
     new Intl.NumberFormat('en-NG', {
@@ -110,8 +110,8 @@ export default function OwnerEarningsPage() {
                     onChange={(e) => setDriverOption(e.target.value as DriverOption)}
                     className="mt-2 w-full rounded-2xl border px-4 py-3 outline-none focus:ring-2 focus:ring-purple-300 bg-white"
                   >
-                    <option value="owner_driver">Owner provides driver — 20% commission</option>
-                    <option value="fountain_driver">Fountain Ride provides driver — 30% commission</option>
+                    <option value="owner_driver">Owner provides driver — 15% commission</option>
+                    <option value="fountain_driver">Fountain Ride provides driver — 15% commission</option>
                   </select>
                 </div>
 
@@ -208,6 +208,7 @@ export default function OwnerEarningsPage() {
                 <h3 className="text-xl font-black">Important Notes</h3>
 
                 <div className="mt-4 grid gap-3 text-sm text-gray-300 leading-relaxed">
+                  <p>• Any separately agreed cost for a Fountain Ride-provided driver is not included in this commission estimate.</p>
                   <p>• Daily hire runs from <b className="text-white">8:00 AM – 8:00 PM</b>.</p>
                   <p>• Trips start with a <b className="text-white">full tank</b>.</p>
                   <p>• The package includes fuel usage up to <b className="text-white">half tank only</b>.</p>

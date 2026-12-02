@@ -74,7 +74,7 @@ export async function settleVerifiedPaystackPayment({
 
   if (driverError) throw new Error(driverError.message)
 
-  const commissionRate = Number(driver?.commission_rate ?? 10)
+  const commissionRate = Number(driver?.commission_rate ?? 15)
   const platformFee = Number((Number(amount) * commissionRate / 100).toFixed(2))
   const driverNet = Number((Number(amount) - platformFee).toFixed(2))
   const now = new Date().toISOString()
