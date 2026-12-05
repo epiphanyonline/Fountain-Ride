@@ -169,6 +169,10 @@ export default function AdminDashboardPage() {
             </button>
           </div>
 
+          <Link href="/admin/quick-view" className="mb-6 block rounded-2xl bg-purple-700 p-5 text-white hover:bg-purple-800">
+            <h2 className="text-xl font-black">Bookings &amp; Enquiries — Quick View →</h2>
+            <p className="mt-1 text-sm text-purple-100">Monitor vehicle hire, driver hire and customer messages.</p>
+          </Link>
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
             {cards.map((card) => (
               <Link
