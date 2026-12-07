@@ -1,5 +1,7 @@
 'use client'
 
+import { restoreHireAccess, copyHireAccess } from '../../../../lib/hireAccess'
+
 
 
 import { useEffect, useState } from 'react'
@@ -1813,10 +1815,9 @@ export default function VehicleHireRequestPage() {
   useEffect(() => {
 
     if (!id) return
-
-
-
-    loadRequest()
+    void (async () => {
+      await restoreHireAccess('vehicle', id)
+loadRequest()
 
     loadMessages()
 
@@ -1846,6 +1847,8 @@ export default function VehicleHireRequestPage() {
 
     }
 
+  
+    })()
   }, [id])
 
 
@@ -2147,6 +2150,7 @@ export default function VehicleHireRequestPage() {
 
 
                 {hireRequest.booking_ref}
+                <button type="button" className="ml-2 text-sm underline" onClick={async () => { try { await copyHireAccess('vehicle', id); alert('Private booking link copied. Save it somewhere safe and do not share it.') } catch { alert('Unable to copy booking link.') } }}>Copy private booking link</button>
 
 
 

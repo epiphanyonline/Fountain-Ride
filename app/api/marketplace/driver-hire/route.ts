@@ -1,3 +1,4 @@
+import { notifyHireCustomer } from '../../../../lib/server/hireNotifications'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '../../../../lib/server/supabaseAdmin'
 
@@ -604,6 +605,7 @@ if (accessError) {
         },
       })
 
+    await notifyHireCustomer('driver', data.id, 'acknowledgement')
     return NextResponse.json(
   {
     ok: true,

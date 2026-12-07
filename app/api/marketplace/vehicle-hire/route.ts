@@ -1,3 +1,4 @@
+import { notifyHireCustomer } from '../../../../lib/server/hireNotifications'
 import { NextResponse } from 'next/server'
 import crypto from 'node:crypto'
 import { getSupabaseAdmin } from '../../../../lib/server/supabaseAdmin'
@@ -331,6 +332,7 @@ export async function POST(req: Request) {
       )
     }
 
+    await notifyHireCustomer('vehicle', hireRequest.id, 'acknowledgement')
     return NextResponse.json({
       ok: true,
 

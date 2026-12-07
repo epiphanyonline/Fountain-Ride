@@ -1,5 +1,7 @@
 'use client'
 
+import { restoreHireAccess, copyHireAccess } from '../../../../lib/hireAccess'
+
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import MarketplaceNav from '../../../components/MarketplaceNav'
@@ -970,8 +972,9 @@ async function sendChatMessage() {
 
   useEffect(() => {
   if (!id) return
-
-  loadRequest()
+    void (async () => {
+      await restoreHireAccess('driver', id)
+loadRequest()
 
   const params =
     new URLSearchParams(
@@ -994,7 +997,9 @@ async function sendChatMessage() {
   if (reference) {
     verifyPayment(reference)
   }
-}, [id])
+
+    })()
+  }, [id])
 
   if (loading) {
     return (
@@ -1080,6 +1085,7 @@ async function sendChatMessage() {
 
               <h1 className="text-3xl md:text-5xl font-black tracking-tight mt-2">
                 {hireRequest.booking_ref}
+                <button type="button" className="ml-2 text-sm underline" onClick={async () => { try { await copyHireAccess('driver', id); alert('Private booking link copied. Save it somewhere safe and do not share it.') } catch { alert('Unable to copy booking link.') } }}>Copy private booking link</button>
               </h1>
 
               <p className="text-gray-600 mt-2">
