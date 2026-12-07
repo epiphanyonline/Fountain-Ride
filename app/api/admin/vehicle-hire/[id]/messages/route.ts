@@ -1,3 +1,4 @@
+import { notifyHireCustomer } from '../../../../../../lib/server/hireNotifications'
 import {
   NextRequest,
   NextResponse,
@@ -303,6 +304,7 @@ export async function POST(
       )
     }
 
+    await notifyHireCustomer('vehicle', id, 'message')
     return NextResponse.json({
       ok: true,
       message: createdMessage,

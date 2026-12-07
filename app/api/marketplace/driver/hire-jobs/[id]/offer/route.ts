@@ -1,3 +1,4 @@
+import { notifyHireCustomer } from '../../../../../../../lib/server/hireNotifications'
 import { NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '../../../../../../../lib/server/supabaseAdmin'
 import {
@@ -508,6 +509,7 @@ export async function POST(
       )
     }
 
+    await notifyHireCustomer('driver', id, 'quotation')
         return NextResponse.json({
       ok: true,
       offer,
