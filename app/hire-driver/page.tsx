@@ -181,7 +181,7 @@ export default function HireDriverPage() {
     useState<Loc>(emptyLoc)
 
   const [pickupState, setPickupState] =
-    useState('Lagos')
+    useState('')
 
   const [destinationPattern, setDestinationPattern] =
     useState('specific_destination')
@@ -374,6 +374,11 @@ export default function HireDriverPage() {
       return
     }
 
+    if (!NIGERIA_STATES.includes(pickupState)) {
+      setError('Choose the pickup state.')
+      return
+    }
+
     if (!startDate || !startTime) {
       setError(
         'Choose the start date and time.'
@@ -433,6 +438,13 @@ export default function HireDriverPage() {
 
   async function submitRequest() {
     setError('')
+
+    if (!NIGERIA_STATES.includes(pickupState)) {
+      setStep(2)
+      setError('Choose the pickup state.')
+      window.scrollTo(0, 0)
+      return
+    }
 
     if (
       !profile.name.trim() ||
@@ -835,7 +847,7 @@ export default function HireDriverPage() {
                   showMyLocation={false}
                 />
 
-                <Field label="State">
+                <Field label="Pickup state">
                   <StateSelect
                     value={pickupState}
                     onChange={
@@ -1392,6 +1404,10 @@ export default function HireDriverPage() {
                         pickup.address,
                       ],
                       [
+                        'Pickup state',
+                        pickupState,
+                      ],
+                      [
                         'Journey',
                         destinationPattern.replaceAll(
                           '_',
@@ -1711,6 +1727,7 @@ function StateSelect({
         onChange(e.target.value)
       }
     >
+      <option value="" disabled>Choose a state</option>
       {NIGERIA_STATES.map(state => (
         <option
           value={state}
