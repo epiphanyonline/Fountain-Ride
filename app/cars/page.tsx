@@ -30,6 +30,8 @@ export default function CarsPage() {
       .from('cars')
       .select('*')
       .eq('status', 'available')
+      .order('daily_rate', { ascending: true, nullsFirst: false })
+      .order('name', { ascending: true })
       .order('created_at', { ascending: false })
 
     if (error) {
