@@ -16,6 +16,7 @@ type Booking = {
   startDate: string
   startTime: string
   status: string
+  inboxExpired: boolean
   currency: string
   offerCount: number
   selectedDriverId: string | null
@@ -95,7 +96,7 @@ export default function DriverHireOperationsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState('current')
   const [paymentFilter, setPaymentFilter] = useState('all')
 
   const loadBookings = useCallback(async () => {
@@ -152,7 +153,9 @@ export default function DriverHireOperationsPage() {
 
       const statusMatch =
         statusFilter === 'all' ||
-        booking.status === statusFilter
+        (statusFilter === 'current' && !booking.inboxExpired && !['completed','cancelled'].includes(booking.status)) ||
+        (statusFilter === 'expired' && booking.inboxExpired) ||
+        (!booking.inboxExpired && booking.status === statusFilter)
 
       const paymentMatch =
         paymentFilter === 'all' ||
@@ -174,7 +177,7 @@ export default function DriverHireOperationsPage() {
   }, [bookings, search, statusFilter, paymentFilter])
 
   const awaitingQuotes = bookings.filter((b) =>
-    ['requested', 'negotiating'].includes(b.status)
+    !b.inboxExpired && ['requested', 'negotiating'].includes(b.status)
   ).length
 
   const awaitingPayment = bookings.filter(
@@ -347,6 +350,8 @@ export default function DriverHireOperationsPage() {
                   }
                   className="w-full rounded-xl border p-3 text-sm"
                 >
+                  <option value="current">Current</option>
+                  <option value="expired">Expired ({bookings.filter(b=>b.inboxExpired).length})</option>
                   <option value="all">All statuses</option>
                   <option value="requested">Requested</option>
                   <option value="negotiating">Negotiating</option>
@@ -431,10 +436,10 @@ export default function DriverHireOperationsPage() {
                     <span
                       className={
                         'rounded-full px-3 py-2 text-xs font-black capitalize ' +
-                        statusColor(booking.status)
+                        statusColor(booking.inboxExpired?"expired":booking.status)
                       }
                     >
-                      {readable(booking.status)}
+                      {booking.inboxExpired?"Expired":readable(booking.status)}
                     </span>
                   </div>
 

@@ -9,8 +9,8 @@ type NavItem = { label: string; href: string }
 
 const customerLinks: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'Hire a Driver', href: '/hire-driver' },
   { label: 'Hire a Car', href: '/cars' },
+  { label: 'Hire a Driver', href: '/hire-driver' },
   { label: 'My Bookings', href: '/rider' },
 ]
 

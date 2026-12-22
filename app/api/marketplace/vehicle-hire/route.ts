@@ -1,3 +1,4 @@
+import { nigeriaDate, validCalendarDate } from '../../../../lib/ownerInsurance'
 import { NextResponse } from 'next/server'
 import crypto from 'node:crypto'
 import { getSupabaseAdmin } from '../../../../lib/server/supabaseAdmin'
@@ -107,9 +108,9 @@ export async function POST(req: Request) {
       )
     }
 
-    if (!startDate) {
+    if (!validCalendarDate(startDate) || startDate<nigeriaDate() || (endDate!==null&&(!validCalendarDate(endDate)||endDate<startDate))) {
       return NextResponse.json(
-        { error: 'Start date is required.' },
+        { error: 'Enter valid journey dates, not in the past.' },
         { status: 400 }
       )
     }
@@ -146,7 +147,9 @@ export async function POST(req: Request) {
           status,
           transmission,
           fuel_type,
-          seats
+          seats,
+          partner_driver_arrangement,
+          partner_insurance_expiry
         `
       )
       .eq('id', carId)
@@ -176,6 +179,12 @@ export async function POST(req: Request) {
         },
         { status: 409 }
       )
+    }
+
+    if (car.partner_driver_arrangement && (!car.partner_insurance_expiry ||
+      car.partner_insurance_expiry < (endDate || startDate) ||
+      car.partner_insurance_expiry < nigeriaDate())) {
+      return NextResponse.json({error:'The vehicle does not have verified insurance for the full requested journey.'},{status:409})
     }
 
     if (

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { vehicleRequestEligibility } from '../../../../../../lib/server/partnerVehicleEligibility'
 import { getSupabaseAdmin } from '../../../../../../lib/server/supabaseAdmin'
 import { isAdminSession } from '../../../../../../lib/server/adminSession'
 
@@ -226,6 +227,9 @@ export async function POST(
         { status: 404 }
       )
     }
+
+    const eligibilityError = await vehicleRequestEligibility(id)
+    if (eligibilityError) return NextResponse.json({error:eligibilityError},{status:409})
 
     // Once a quotation is accepted, it becomes the agreement.
     // Do not let admin silently replace it with another quote.

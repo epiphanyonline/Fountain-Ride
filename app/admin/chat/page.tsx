@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../../../lib/supabase'
 import { fountainFaqs } from '../../components/FaqBot'
 import AdminGuard from '../../components/AdminGuard'
+import { nigeriaDate } from '../../../lib/ownerInsurance'
 
 type Conversation = {
   id: string
@@ -19,6 +20,7 @@ type Conversation = {
   unread_customer_count: number | null
   assigned_staff: string | null
   assigned_at: string | null
+  booking_end_date: string | null
 }
 
 type Message = {
@@ -46,12 +48,19 @@ export default function AdminChatPage() {
   const [reply, setReply] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [tab,setTab]=useState<'current'|'expired'|'closed'>('current')
+  const [today,setToday]=useState(nigeriaDate())
+  const [bookingEndDate,setBookingEndDate]=useState('')
+  const expired=(conv:Conversation)=>!!conv.booking_end_date&&conv.booking_end_date<today
+  const visible=conversations.filter(conv=>tab==='expired'?expired(conv):tab==='closed'?conv.status==='closed'&&!expired(conv):conv.status!=='closed'&&!expired(conv))
+
   const CURRENT_ADMIN = getCurrentAdmin()
 
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     fetchConversations()
+    const timer=window.setInterval(()=>{setToday(nigeriaDate());void fetchConversations()},30000)
 
     const channel = supabase
       .channel('admin-conversation-list')
@@ -70,6 +79,7 @@ export default function AdminChatPage() {
 
     return () => {
       supabase.removeChannel(channel)
+      window.clearInterval(timer)
     }
   }, [])
 
@@ -162,6 +172,7 @@ export default function AdminChatPage() {
 
   async function selectConversation(conv: Conversation) {
     setSelected(conv)
+    setBookingEndDate(conv.booking_end_date||"")
     await markAdminRead(conv.id)
   }
 
@@ -217,7 +228,7 @@ export default function AdminChatPage() {
   }
 
   async function sendReply(customText?: string) {
-    if (!selected) return
+    if (!selected || selected.status==='closed' || expired(selected)) return
 
     const text = customText || reply.trim()
 
@@ -263,6 +274,14 @@ export default function AdminChatPage() {
     fetchConversations()
   }
 
+  async function saveBookingEndDate() {
+    if(!selected)return
+    const {error}=await supabase.from('chat_conversations').update({booking_end_date:bookingEndDate||null}).eq('id',selected.id)
+    if(error){alert(error.message);return}
+    setSelected({...selected,booking_end_date:bookingEndDate||null})
+    void fetchConversations()
+  }
+
   async function closeConversation() {
     if (!selected) return
 
@@ -290,6 +309,7 @@ export default function AdminChatPage() {
       .from('chat_conversations')
       .update({
         status: 'open',
+        booking_end_date: null,
         updated_at: new Date().toISOString(),
       })
       .eq('id', selected.id)
@@ -300,7 +320,8 @@ export default function AdminChatPage() {
     }
 
     fetchConversations()
-    setSelected({ ...selected, status: 'open' })
+    setSelected({ ...selected, status: 'open', booking_end_date:null })
+    setBookingEndDate('');setTab('current')
   }
 
   return (
@@ -325,6 +346,7 @@ export default function AdminChatPage() {
             <section className="bg-white border rounded-[2rem] shadow-sm overflow-hidden">
               <div className="p-5 border-b">
                 <h2 className="font-black text-xl">Conversations</h2>
+                <div className="mt-3 flex gap-2 flex-wrap">{(['current','expired','closed'] as const).map(t=><button key={t} onClick={()=>{setTab(t);setSelected(null);setMessages([])}} className={`rounded-xl px-3 py-2 text-sm font-bold capitalize ${tab===t?'bg-purple-700 text-white':'bg-purple-50 text-purple-800'}`}>{t}</button>)}</div>
               </div>
 
               <div className="max-h-[70vh] overflow-y-auto">
@@ -333,7 +355,7 @@ export default function AdminChatPage() {
                 )}
 
                 {!loading &&
-                  conversations.map((conv) => {
+                  visible.map((conv) => {
                     const unreadCount = Number(
                       conv.unread_admin_count || 0
                     )
@@ -382,7 +404,7 @@ export default function AdminChatPage() {
                                 : 'bg-purple-100 text-purple-700'
                             }`}
                           >
-                            {conv.status || 'open'}
+                            {expired(conv)?'expired':conv.status || 'open'}
                           </span>
                         </div>
 
@@ -439,7 +461,7 @@ export default function AdminChatPage() {
                                 : 'bg-purple-100 text-purple-700'
                             }`}
                           >
-                            {selected.status || 'open'}
+                            {expired(selected)?'expired':selected.status || 'open'}
                           </span>
                         </div>
                       </div>
@@ -475,7 +497,7 @@ export default function AdminChatPage() {
                           </a>
                         )}
 
-                        {selected.status === 'closed' ? (
+                        {selected.status === 'closed' || expired(selected) ? (
                           <button
                             onClick={reopenConversation}
                             className="bg-green-600 text-white px-4 py-2 rounded-xl font-bold"
@@ -493,6 +515,11 @@ export default function AdminChatPage() {
                       </div>
                     </div>
 
+                    <div className="mt-5 rounded-xl bg-purple-50 p-4">
+                      <label className="text-sm font-bold" htmlFor="booking-end-date">Booking's last service date (Nigeria time)</label>
+                      <p className="mt-1 text-xs text-gray-600">Only set this for a dated booking enquiry. When the date passes, this chat appears in Expired. General enquiries stay current until closed.</p>
+                      <div className="mt-2 flex flex-wrap gap-2"><input id="booking-end-date" type="date" value={bookingEndDate} onChange={e=>setBookingEndDate(e.target.value)} className="rounded-xl border bg-white p-2"/><button onClick={()=>void saveBookingEndDate()} className="rounded-xl bg-purple-700 px-4 py-2 text-sm font-bold text-white">Save date</button></div>
+                    </div>
                     <div className="mt-5">
                       <p className="text-xs font-bold text-gray-500 mb-2">
                         QUICK FAQ REPLIES
@@ -551,7 +578,7 @@ export default function AdminChatPage() {
                     />
 
                     <button
-                      disabled={sending || selected.status === 'closed'}
+                      disabled={sending || selected.status === 'closed' || expired(selected)}
                       onClick={() => sendReply()}
                       className="bg-purple-700 hover:bg-purple-800 disabled:bg-purple-300 text-white px-6 rounded-2xl font-bold"
                     >

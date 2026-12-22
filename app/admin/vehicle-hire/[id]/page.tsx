@@ -26,6 +26,8 @@ type HireRequest = {
   created_at: string
 }
 type Vehicle = {
+  partner_driver_arrangement?: string | null
+  partner_insurance_expiry?: string | null
   id: string
   name: string
   daily_rate: number | null
@@ -518,6 +520,10 @@ export default function AdminVehicleHireDetailPage() {
                     {vehicle?.seats || '—'}{' '}
                     seats
                   </p>
+                  {vehicle?.partner_driver_arrangement&&<div className="mt-4 rounded-xl border border-purple-200 bg-purple-50 p-4 text-sm leading-6">
+                    <p className="font-black">{vehicle.partner_driver_arrangement==='owner_driver'?'Owner must drive this vehicle':'Only an expressly insured, verified driver may drive'}</p>
+                    <p>Recorded insurance expiry: {vehicle.partner_insurance_expiry||'Not recorded'}. Confirm actual cover and driver for the full journey before accepting or dispatching the booking.</p>
+                  </div>}
                   <div className="bg-purple-50 rounded-2xl p-4 mt-5">
                     <p className="text-xs font-bold text-purple-700">
                       GUIDE PRICE

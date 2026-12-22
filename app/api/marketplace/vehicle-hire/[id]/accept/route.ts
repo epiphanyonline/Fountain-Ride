@@ -5,6 +5,7 @@ import {
 
 import crypto from 'crypto'
 
+import { vehicleRequestEligibility } from '../../../../../../lib/server/partnerVehicleEligibility'
 import { getSupabaseAdmin } from '../../../../../../lib/server/supabaseAdmin'
 
 function safeEqual(
@@ -223,6 +224,9 @@ export async function POST(
     }
 
     // ---------------------------------------------------------
+    const eligibilityError = await vehicleRequestEligibility(id)
+    if (eligibilityError) return NextResponse.json({error:eligibilityError},{status:409})
+
     // ATOMIC ACCEPTANCE
     //
     // PostgreSQL now:

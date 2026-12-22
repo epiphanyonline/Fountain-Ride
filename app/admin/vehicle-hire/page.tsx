@@ -51,6 +51,7 @@ type HireRequest = {
   agreed_amount?: number | null
 
   status: string
+  inbox_expired: boolean
   currency: string
   created_at: string
 
@@ -134,7 +135,7 @@ export default function AdminVehicleHirePage() {
     useState('')
 
   const [filter, setFilter] =
-    useState('all')
+    useState('current')
 
   async function loadRequests(
     quiet = false
@@ -182,6 +183,8 @@ export default function AdminVehicleHirePage() {
 
   const filteredRequests =
     useMemo(() => {
+      if (filter === 'current') return requests.filter(r=>!r.inbox_expired&&!['completed','cancelled'].includes(r.status))
+      if (filter === 'expired') return requests.filter(r=>r.inbox_expired)
       if (filter === 'all') {
         return requests
       }
@@ -189,7 +192,7 @@ export default function AdminVehicleHirePage() {
       if (filter === 'needs_quote') {
         return requests.filter(
           (request) =>
-            !request.current_offer &&
+            !request.inbox_expired && !request.current_offer &&
             [
               'requested',
               'negotiating',
@@ -200,7 +203,7 @@ export default function AdminVehicleHirePage() {
       if (filter === 'quoted') {
         return requests.filter(
           (request) =>
-            Boolean(request.current_offer)
+            !request.inbox_expired && Boolean(request.current_offer)
         )
       }
 
@@ -219,14 +222,14 @@ export default function AdminVehicleHirePage() {
 
       return requests.filter(
         (request) =>
-          request.status === filter
+          !request.inbox_expired && request.status === filter
       )
     }, [requests, filter])
 
   const needsQuoteCount =
     requests.filter(
       (request) =>
-        !request.current_offer &&
+        !request.inbox_expired && !request.current_offer &&
         [
           'requested',
           'negotiating',
@@ -236,7 +239,7 @@ export default function AdminVehicleHirePage() {
   const quotedCount =
     requests.filter(
       (request) =>
-        Boolean(request.current_offer)
+        !request.inbox_expired && Boolean(request.current_offer)
     ).length
 
   const activeCount =
@@ -267,8 +270,7 @@ export default function AdminVehicleHirePage() {
               </h1>
 
               <p className="text-gray-600 mt-2">
-                Manage chauffeur-driven vehicle
-                enquiries, quotations and bookings.
+                Manage chauffeur-driven vehicle enquiries, quotations and bookings. Past unpaid, unagreed enquiries move into Expired; payment and booking records are retained.
               </p>
             </div>
 
@@ -298,8 +300,8 @@ export default function AdminVehicleHirePage() {
           {/* SUMMARY */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-7">
             <Summary
-              label="All requests"
-              value={requests.length}
+              label="Current requests"
+              value={requests.filter(r=>!r.inbox_expired&&!["completed","cancelled"].includes(r.status)).length}
             />
 
             <Summary
@@ -320,6 +322,8 @@ export default function AdminVehicleHirePage() {
 
           {/* FILTERS */}
           <div className="flex gap-2 overflow-x-auto mt-6 pb-1">
+            <FilterButton active={filter==='current'} onClick={()=>setFilter('current')}>Current</FilterButton>
+            <FilterButton active={filter==='expired'} onClick={()=>setFilter('expired')}>Expired ({requests.filter(r=>r.inbox_expired).length})</FilterButton>
             <FilterButton
               active={filter === 'all'}
               onClick={() =>
@@ -464,7 +468,7 @@ export default function AdminVehicleHirePage() {
 
                             <StatusBadge
                               status={
-                                request.status
+                                request.inbox_expired ? "expired" : request.status
                               }
                               hasOffer={Boolean(
                                 request.current_offer

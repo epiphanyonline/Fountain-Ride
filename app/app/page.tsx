@@ -98,32 +98,10 @@ export default function RiderAppHome() {
         </section>
 
         <section aria-label="Choose your service"
-          className="mt-9 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5">
-
-          <Link href="/hire-driver"
-            className="group relative flex min-h-[210px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#075b46] p-6 text-white shadow-[0_12px_34px_rgba(7,91,70,0.17)] transition-transform duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(7,91,70,0.23)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#0b8768] sm:min-h-[255px] sm:p-7">
-            <span aria-hidden="true"
-              className="pointer-events-none absolute -right-8 -top-12 h-44 w-44 rounded-full border-[24px] border-white/[0.07]" />
-            <span className="relative flex items-start justify-between gap-4">
-              <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-white/15">
-                <DriverIcon />
-              </span>
-              <span className="grid h-10 w-10 place-items-center rounded-full border border-white/35 transition group-hover:translate-x-1">
-                <ArrowIcon />
-              </span>
-            </span>
-            <span className="relative mt-6 block">
-              <span className="block text-[27px] font-extrabold tracking-[-0.045em] sm:text-[30px]">
-                Hire a Driver
-              </span>
-              <span className="mt-1.5 block text-[14px] leading-6 text-white/85">
-                Your car. Our professional driver.
-              </span>
-            </span>
-          </Link>
+          className="mt-9 grid gap-4 sm:mt-10 sm:grid-cols-[2fr_1fr] sm:items-start sm:gap-5">
 
           <Link href="/cars"
-            className="group relative flex min-h-[210px] flex-col justify-between overflow-hidden rounded-[28px] border border-[#f4d778] bg-[#ffcc46] p-6 text-[#1c291f] shadow-[0_12px_34px_rgba(105,84,20,0.10)] transition-transform duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(105,84,20,0.17)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#b77a00] sm:min-h-[255px] sm:p-7">
+            className="group relative flex min-h-[240px] flex-col justify-between overflow-hidden rounded-[28px] border border-[#f4d778] bg-[#ffcc46] p-6 text-[#1c291f] shadow-[0_12px_34px_rgba(105,84,20,0.10)] transition-transform duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(105,84,20,0.17)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#b77a00] sm:min-h-[270px] sm:p-7">
             <span aria-hidden="true"
               className="pointer-events-none absolute -right-8 -top-12 h-44 w-44 rounded-full border-[24px] border-white/30" />
             <span className="relative flex items-start justify-between gap-4">
@@ -143,6 +121,28 @@ export default function RiderAppHome() {
               </span>
             </span>
           </Link>
+          <Link href="/hire-driver"
+            className="group relative flex min-h-[154px] flex-col justify-between overflow-hidden rounded-[28px] bg-[#075b46] p-6 text-white shadow-[0_12px_34px_rgba(7,91,70,0.17)] transition-transform duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(7,91,70,0.23)] focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#0b8768] sm:min-h-[170px] sm:p-7">
+            <span aria-hidden="true"
+              className="pointer-events-none absolute -right-8 -top-12 h-44 w-44 rounded-full border-[24px] border-white/[0.07]" />
+            <span className="relative flex items-start justify-between gap-4">
+              <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-white/15">
+                <DriverIcon />
+              </span>
+              <span className="grid h-10 w-10 place-items-center rounded-full border border-white/35 transition group-hover:translate-x-1">
+                <ArrowIcon />
+              </span>
+            </span>
+            <span className="relative mt-6 block">
+              <span className="block text-[23px] font-extrabold tracking-[-0.045em] sm:text-[25px]">
+                Hire a Driver
+              </span>
+              <span className="mt-1.5 block text-[14px] leading-6 text-white/85">
+                Your car. Our professional driver.
+              </span>
+            </span>
+          </Link>
+
         </section>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-sm text-slate-500">

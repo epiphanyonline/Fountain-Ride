@@ -15,8 +15,8 @@ function Metric({label,value}:{label:string;value?:number|null}) {
 function Panel({title,href,data,vehicle=false}:{title:string;href:string;data?:Hire;vehicle?:boolean}) {
   return <section className="rounded-2xl border bg-white p-4 shadow-sm">
     <div className="flex items-center justify-between gap-2"><h2 className="text-lg font-black">{title}</h2><Link href={href} className="rounded-xl bg-purple-700 px-3 py-2 text-sm font-bold text-white">Open</Link></div>
-    <div className="mt-4 grid grid-cols-2 gap-2"><Metric label="All requests" value={data?.total}/><Metric label="Requested / negotiating" value={data?.pending}/></div>
-    <h3 className="mt-5 text-sm font-bold text-gray-600">Latest requests</h3>
+    <div className="mt-4 grid grid-cols-2 gap-2"><Metric label="Current requests" value={data?.total}/><Metric label="Requested / negotiating" value={data?.pending}/></div>
+    <h3 className="mt-5 text-sm font-bold text-gray-600">Latest current requests</h3>
     {data?.recent==null?<p className="py-3 text-sm text-gray-500">Request list unavailable.</p>:data.recent.length===0?<p className="py-3 text-sm text-gray-500">No requests yet.</p>:<div className="divide-y">{data.recent.map(row=><Link key={row.id} href={vehicle?href+'/'+encodeURIComponent(row.id):href} className="block py-3 hover:text-purple-700">
       <div className="flex items-start justify-between gap-2"><p className="break-words text-sm font-bold">{row.booking_ref}</p><span className="rounded-lg bg-purple-50 px-2 py-1 text-xs font-semibold capitalize text-purple-800">{status(row.status)}</span></div>
       <p className="mt-1 break-words text-sm text-gray-600">{row.customer_name||'Customer'} · {date(row.created_at)}</p>
@@ -57,12 +57,12 @@ export default function QuickView(){
       <section className="rounded-2xl border bg-white p-4 shadow-sm">
         <div className="flex items-center justify-between gap-2"><h2 className="text-lg font-black">Customer Inbox</h2><Link href="/admin/chat" className="rounded-xl bg-purple-700 px-3 py-2 text-sm font-bold text-white">Open inbox</Link></div>
         <div className="mt-4 grid grid-cols-2 gap-2"><Metric label="Unread support chats" value={data?.inbox.unread}/><Link href="/admin/vehicle-hire"><Metric label="Unread vehicle messages" value={data?.inbox.vehicleUnread}/></Link></div>
-        <h3 className="mt-5 text-sm font-bold text-gray-600">Latest support enquiries</h3>
+        <h3 className="mt-5 text-sm font-bold text-gray-600">Latest current support enquiries</h3>
         {data?.inbox.recent==null?<p className="py-3 text-sm text-gray-500">Inbox unavailable.</p>:data.inbox.recent.length===0?<p className="py-3 text-sm text-gray-500">No enquiries yet.</p>:<div className="divide-y">{data.inbox.recent.map(row=><Link href="/admin/chat" key={row.id} className="block py-3 hover:text-purple-700">
           <div className="flex items-center justify-between gap-2"><p className="break-words text-sm font-bold">{row.customer_name||'Customer'}</p>{(row.unread_admin_count||0)>0&&<span className="rounded-full bg-red-600 px-2 py-1 text-xs font-bold text-white">{row.unread_admin_count} unread</span>}</div><p className="mt-1 line-clamp-2 break-words text-sm text-gray-600">{row.last_message||'No message yet'}</p><p className="mt-1 text-xs text-gray-500">{date(row.updated_at||row.created_at)} · {status(row.status)}</p>
         </Link>)}</div>}
       </section>
     </div>}
-    <p className="text-xs text-gray-500">Latest five entries per section. Unread vehicle messages follow existing owner-read status. Open the full operations pages to manage bookings and reply.</p>
+    <p className="text-xs text-gray-500">Latest five current entries per section. Expired enquiries and closed history remain available on the full operations pages. Unread vehicle messages follow existing owner-read status. Open the full operations pages to manage bookings and reply.</p>
   </div></main>
 }

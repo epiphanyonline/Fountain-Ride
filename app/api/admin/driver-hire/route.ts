@@ -18,7 +18,7 @@ export async function GET() {
 
     const { data: requests, error: requestError } =
       await db
-        .from('driver_hire_requests')
+        .from('admin_driver_hire_inbox')
         .select(`
           id,
           booking_ref,
@@ -32,6 +32,7 @@ export async function GET() {
           start_date,
           start_time,
           status,
+          inbox_expired,
           currency,
           agreed_fare,
           selected_driver_application_id,
@@ -241,6 +242,7 @@ export async function GET() {
         startDate: request.start_date,
         startTime: request.start_time,
         status: request.status,
+        inboxExpired: request.inbox_expired,
         currency: request.currency,
         createdAt: request.created_at,
 

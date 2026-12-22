@@ -2,9 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { supabase } from '../../../lib/supabase'
 import { formatNaira } from '../../../lib/format'
 import AdminGuard from '../../components/AdminGuard'
+
+async function mutateCar(method: string, body: Record<string,unknown>) {
+  try {
+    const r = await fetch('/api/admin/cars',{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    return await r.json()
+  } catch { return {error:'Could not connect to the server.'} }
+}
 
 function parseImageUrls(value: string) {
   return value
@@ -55,10 +61,8 @@ export default function AdminCarsPage() {
   async function fetchCars() {
     setLoading(true)
 
-    const { data, error } = await supabase
-      .from('cars')
-      .select('*')
-      .order('created_at', { ascending: false })
+    const response = await fetch('/api/admin/cars', {cache:'no-store'})
+    const {data,error} = await response.json()
 
     if (error) console.error(error)
 
@@ -81,7 +85,7 @@ export default function AdminCarsPage() {
 
     const imageUrls = parseImageUrls(form.image_urls)
 
-    const { error } = await supabase.from('cars').insert({
+    const { error } = await mutateCar('POST',{
       name: form.name.trim(),
       brand: form.brand.trim(),
       model: form.model.trim(),
@@ -126,11 +130,11 @@ export default function AdminCarsPage() {
   }
 
   async function updateStatus(id: string, status: string) {
-    const { error } = await supabase.from('cars').update({ status }).eq('id', id)
+    const { error } = await mutateCar('PATCH',{id,status})
 
     if (error) {
       console.error(error)
-      alert('Could not update car status.')
+      alert(error || 'Could not update car status.')
       return
     }
 
@@ -145,10 +149,7 @@ export default function AdminCarsPage() {
       return
     }
 
-    const { error } = await supabase
-      .from('cars')
-      .update({ daily_rate: Number(newPrice) })
-      .eq('id', id)
+    const { error } = await mutateCar('PATCH',{id,daily_rate:Number(newPrice)})
 
     if (error) {
       console.error(error)
@@ -175,13 +176,7 @@ export default function AdminCarsPage() {
       return
     }
 
-    const { error } = await supabase
-      .from('cars')
-      .update({
-        image_url: imageUrls[0],
-        image_urls: imageUrls,
-      })
-      .eq('id', id)
+    const { error } = await mutateCar('PATCH',{id,image_url:imageUrls[0],image_urls:imageUrls})
 
     if (error) {
       console.error(error)

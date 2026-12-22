@@ -23,7 +23,7 @@ export async function GET() {
       data: requests,
       error: requestsError,
     } = await supabase
-      .from('vehicle_hire_requests')
+      .from('admin_vehicle_hire_inbox')
       .select('*')
       .order('created_at', {
         ascending: false,

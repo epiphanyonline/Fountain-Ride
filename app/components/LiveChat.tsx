@@ -251,6 +251,7 @@ export default function LiveChat() {
     } = await supabase
       .from('chat_conversations')
       .update({
+        status: 'open',
         last_message: text,
 
         last_sender_type:
@@ -272,6 +273,9 @@ export default function LiveChat() {
       return
     }
 
+    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Lagos',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+    const {error:reopenError}=await supabase.from('chat_conversations').update({booking_end_date:null}).eq('id',conversationId).lt('booking_end_date',today)
+    if(reopenError)console.error('Unable to reopen expired enquiry',reopenError)
     setSending(false)
   }
 

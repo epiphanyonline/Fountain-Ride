@@ -10,13 +10,13 @@ export async function GET() {
   try {
     const db = getSupabaseAdmin()
     const [v, vp, d, dp, c, cu, vu] = await Promise.all([
-      db.from('vehicle_hire_requests').select('id, booking_ref, customer_name, status, created_at', {count:'exact'}).order('created_at',{ascending:false}).limit(5),
-      db.from('vehicle_hire_requests').select('id',{count:'exact',head:true}).in('status',['requested','negotiating']),
-      db.from('driver_hire_requests').select('id, booking_ref, customer_name, status, created_at', {count:'exact'}).order('created_at',{ascending:false}).limit(5),
-      db.from('driver_hire_requests').select('id',{count:'exact',head:true}).in('status',['requested','negotiating']),
-      db.from('chat_conversations').select('id, customer_name, status, last_message, unread_admin_count, updated_at, created_at').order('updated_at',{ascending:false,nullsFirst:false}).limit(5),
-      db.from('chat_conversations').select('id',{count:'exact',head:true}).gt('unread_admin_count',0),
-      db.from('vehicle_hire_messages').select('id',{count:'exact',head:true}).eq('sender_role','customer').is('owner_read_at',null),
+      db.from('admin_vehicle_hire_inbox').select('id, booking_ref, customer_name, status, created_at', {count:'exact'}).eq('inbox_expired',false).not('status','in','(completed,cancelled)').order('created_at',{ascending:false}).limit(5),
+      db.from('admin_vehicle_hire_inbox').select('id',{count:'exact',head:true}).eq('inbox_expired',false).in('status',['requested','negotiating']),
+      db.from('admin_driver_hire_inbox').select('id, booking_ref, customer_name, status, created_at', {count:'exact'}).eq('inbox_expired',false).not('status','in','(completed,cancelled)').order('created_at',{ascending:false}).limit(5),
+      db.from('admin_driver_hire_inbox').select('id',{count:'exact',head:true}).eq('inbox_expired',false).in('status',['requested','negotiating']),
+      db.from('admin_support_inbox').select('id, customer_name, status, last_message, unread_admin_count, updated_at, created_at').eq('inbox_expired',false).or('status.is.null,status.neq.closed').order('updated_at',{ascending:false,nullsFirst:false}).limit(5),
+      db.from('admin_support_inbox').select('id',{count:'exact',head:true}).eq('inbox_expired',false).or('status.is.null,status.neq.closed').gt('unread_admin_count',0),
+      db.from('admin_vehicle_inbox_unread').select('id',{count:'exact',head:true}),
     ])
     const results = [v,vp,d,dp,c,cu,vu]
     for (const result of results) if (result.error) console.error('Admin quick view query failed:',result.error.message)

@@ -122,6 +122,7 @@ export default function CarsPage() {
                       {car.fuel_type || 'Petrol'} • {car.seats || 5} seats
                     </div>
 
+                    {car.partner_driver_arrangement === "owner_driver" && <p className="mt-2 text-sm font-semibold text-purple-800">Owner-driven vehicle</p>}
                     <div className="mt-4 font-black text-xl">
                       {formatNaira(car.daily_rate)} / day
                     </div>
