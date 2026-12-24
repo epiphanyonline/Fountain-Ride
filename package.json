@@ -10,7 +10,8 @@
     "test:owner-listings": "node scripts/test-owner-listing-migration.mjs",
     "cap:add:android": "npx cap add android",
     "cap:sync": "npx cap sync android",
-    "cap:open:android": "npx cap open android"
+    "cap:open:android": "npx cap open android",
+    "mobile:check": "node scripts/check-mobile-release.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.3",
